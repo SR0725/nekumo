@@ -2,6 +2,8 @@ import { app, shell, BrowserWindow, ipcMain, screen } from 'electron'
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
+import { userStore } from './state/userStore'
+import { courseStore } from './state/courseStore'
 
 function createWindow(): void {
   // Create the browser window.
@@ -111,6 +113,36 @@ app.whenReady().then(() => {
 
   createWindow()
   createOverlayWindow()
+
+  // user ipc
+  ipcMain.handle('user:get', () => {
+    return userStore.getUser()
+  })
+  ipcMain.handle('user:setName', (_evt, name: string) => {
+    const updated = userStore.setName(name)
+    // broadcast to all windows including overlay
+    for (const win of BrowserWindow.getAllWindows()) {
+      win.webContents.send('user:updated', updated)
+    }
+    return updated
+  })
+
+  // course ipc
+  ipcMain.handle('course:getCurrent', () => {
+    return courseStore.getSnapshot()
+  })
+  ipcMain.handle('course:setCurrent', (_evt, course: any) => {
+    return courseStore.setCurrentCourse(course)
+  })
+  ipcMain.handle('course:updateProgress', (_evt, progress: number) => {
+    return courseStore.updateProgress(progress)
+  })
+  ipcMain.handle('course:appendMemory', (_evt, mem: string) => {
+    return courseStore.appendMemory(mem)
+  })
+  ipcMain.handle('course:setStatus', (_evt, status: '進行中' | '已完成' | '尚未開始') => {
+    return courseStore.setStatus(status)
+  })
 
   ipcMain.on('overlay:set-ignore-mouse-events', (_evt, ignore: boolean) => {
     if (overlayWindow) {

@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import type { User, CurrentCourse } from '@shared/types'
 
 type DragPosition = {
   x: number
@@ -6,12 +7,25 @@ type DragPosition = {
 }
 
 export default function OverlayApp(): React.JSX.Element {
+  const [user, setUser] = useState<User | null>(null)
+  const [course, setCourse] = useState<CurrentCourse | null>(null)
   const [buttonPos, setButtonPos] = useState<DragPosition>({ x: 40, y: 40 })
   const draggingRef = useRef<boolean>(false)
   const dragStartRef = useRef<DragPosition>({ x: 0, y: 0 })
   const btnStartRef = useRef<DragPosition>({ x: 0, y: 0 })
 
   useEffect(() => {
+    let unsubscribe: (() => void) | undefined
+    let unsubCourse: (() => void) | undefined
+    ;(async () => {
+      const u = await window.api.getUser()
+      setUser(u)
+      unsubscribe = window.api.onUserUpdated((nu) => setUser(nu))
+      const c = await window.api.getCurrentCourse()
+      setCourse(c)
+      unsubCourse = window.api.onCourseUpdated((snap) => setCourse(snap))
+    })()
+
     const onMove = (e: MouseEvent): void => {
       if (!draggingRef.current) return
       const dx = e.clientX - dragStartRef.current.x
@@ -27,6 +41,8 @@ export default function OverlayApp(): React.JSX.Element {
     return () => {
       window.removeEventListener('mousemove', onMove)
       window.removeEventListener('mouseup', onUp)
+      if (unsubscribe) unsubscribe()
+      if (unsubCourse) unsubCourse()
     }
   }, [])
 
@@ -35,7 +51,7 @@ export default function OverlayApp(): React.JSX.Element {
     dragStartRef.current = { x: e.clientX, y: e.clientY }
     btnStartRef.current = { ...buttonPos }
     window.api?.setOverlayIgnoreMouse(false)
-    window.electron.ipcRenderer.send('ping')
+    window.electron.ipcRenderer.send('overlay:set-ignore-mouse-events', false)
   }
 
   const onClick = (): void => {
@@ -52,9 +68,9 @@ export default function OverlayApp(): React.JSX.Element {
         onClick={onClick}
         style={{ position: 'absolute', left: buttonPos.x, top: buttonPos.y }}
       >
-        Overlay 按鈕
+        {user ? `Hi, ${user.name}` : '載入中...'}
+        {course ? ` · ${course.course.title}（${course.status}）` : ''}
       </button>
     </div>
   )
 }
-
