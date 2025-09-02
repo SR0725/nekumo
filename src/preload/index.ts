@@ -20,7 +20,8 @@ const api = {
   },
   // course
   getCurrentCourse: (): Promise<CurrentCourse | null> => ipcRenderer.invoke('course:getCurrent'),
-  setCurrentCourse: (course: Course): Promise<CurrentCourse> => ipcRenderer.invoke('course:setCurrent', course),
+  setCurrentCourse: (course: Course): Promise<CurrentCourse> =>
+    ipcRenderer.invoke('course:setCurrent', course),
   updateCourseProgress: (progress: number): Promise<CurrentCourse | null> =>
     ipcRenderer.invoke('course:updateProgress', progress),
   appendCourseMemory: (mem: string): Promise<CurrentCourse | null> =>
@@ -31,6 +32,30 @@ const api = {
     const handler = (_evt: unknown, payload: CurrentCourse | null): void => callback(payload)
     ipcRenderer.on('course:updated', handler)
     return () => ipcRenderer.removeListener('course:updated', handler)
+  },
+  // overlay ui
+  getOverlayUI: (): Promise<{
+    chatText: string | null
+    tooltips: unknown[] | null
+    debugText: string
+  }> => ipcRenderer.invoke('overlay:getUI'),
+  onOverlayUpdated: (
+    callback: (ui: {
+      chatText: string | null
+      tooltips: unknown[] | null
+      debugText: string
+    }) => void
+  ): (() => void) => {
+    const handler = (
+      _evt: unknown,
+      ui: { chatText: string | null; tooltips: unknown[] | null; debugText: string }
+    ): void => callback(ui)
+    ipcRenderer.on('overlay:updated', handler)
+    return () => ipcRenderer.removeListener('overlay:updated', handler)
+  },
+  // ai trigger
+  aiNextStep: (): void => {
+    ipcRenderer.send('ai:run')
   }
 }
 

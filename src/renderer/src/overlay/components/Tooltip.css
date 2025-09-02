@@ -1,0 +1,137 @@
+/* Undertale 風格 Tooltip 樣式（動畫交給 motion/react） */
+
+/* 文字 Tooltip：八條線構成四角（四邊斷開） */
+.ut-tooltip {
+  /* 文字容器，使用 motion 控制進退場；此處仍保留類別以利客製 */
+  display: inline-block;
+}
+
+.ut-corner-box {
+  position: relative;
+  display: inline-block;
+  background: transparent;
+}
+
+.ut-box-inner {
+  position: relative;
+  padding: 10px 12px; /* 文字邊距，讓角線不要壓字 */
+}
+
+/* 使用四個角落的線段（八條，左右各兩條） */
+.ut-corner-box::before,
+.ut-corner-box::after,
+.ut-box-inner::before,
+.ut-box-inner::after {
+  content: '';
+  position: absolute;
+  border-color: var(--ut-color, #ffffff);
+  border-style: solid;
+  pointer-events: none;
+}
+
+/* 外層四角（水平短線） */
+.ut-corner-box::before,
+.ut-corner-box::after {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  border-width: 0;
+  /* 只畫角落的短線：使用 linear-gradient 的背景更細緻，但為簡潔用邊框與 outline 模擬 */
+}
+
+/* 內層四角（垂直短線） */
+.ut-box-inner::before,
+.ut-box-inner::after {
+  width: 100%;
+  height: 100%;
+  left: 0;
+  top: 0;
+  border-width: 0;
+}
+
+/* 利用四個角的 box-shadow 疊出「角線」的感覺（四邊中段留白） */
+.ut-corner-box::before {
+  box-shadow:
+    /* 左上/右上 水平角線 */
+    0 0 0 var(--ut-border, 2px) var(--ut-color, #fff) inset,
+    0 0 0 calc(var(--ut-border, 2px) + 6px) transparent inset;
+}
+.ut-corner-box::after {
+  box-shadow:
+    /* 左下/右下 水平角線（使用 outline 模擬不同位置）*/
+    0 0 0 var(--ut-border, 2px) var(--ut-color, #fff) inset,
+    0 0 0 calc(var(--ut-border, 2px) + 6px) transparent inset;
+}
+
+/* 用四個小角分別畫出角落（更像 Undertale 的框）*/
+.ut-corner-box .ut-box-inner::before,
+.ut-corner-box .ut-box-inner::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: var(--ut-corner, 10px);
+}
+
+/* 這裡用 outline 方案畫出角：四個角一段短線，中間留白。為簡化與相容性，使用多重背景線性漸層更直觀 */
+.ut-corner-box .ut-box-inner {
+  background:
+    /* 上邊：左段與右段 */
+    linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) left top/32px
+      var(--ut-border, 4px) no-repeat,
+    linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) right top/32px
+      var(--ut-border, 4px) no-repeat,
+    /* 下邊：左段與右段 */ linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) left
+      bottom/32px var(--ut-border, 4px) no-repeat,
+    linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) right bottom/32px
+      var(--ut-border, 4px) no-repeat,
+    /* 左邊：上段與下段 */ linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff)) left
+      top/var(--ut-border, 4px) 32px no-repeat,
+    linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff)) left
+      bottom/var(--ut-border, 4px) 32px no-repeat,
+    /* 右邊：上段與下段 */ linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff))
+      right top/var(--ut-border, 4px) 32px no-repeat,
+    linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff)) right
+      bottom/var(--ut-border, 4px) 32px no-repeat;
+}
+
+.ut-text {
+  display: inline-block;
+}
+
+/* 標記長方形：從中心閃爍提示後迅速擴展至目標大小 */
+.ut-rect {
+  box-sizing: border-box;
+}
+
+.ut-corner-rect {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) left top/32px
+      var(--ut-border, 4px) no-repeat,
+    linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) right top/32px
+      var(--ut-border, 4px) no-repeat,
+    linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) left bottom/32px
+      var(--ut-border, 4px) no-repeat,
+    linear-gradient(var(--ut-color, #fff), var(--ut-color, #fff)) right bottom/32px
+      var(--ut-border, 4px) no-repeat,
+    linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff)) left
+      top/var(--ut-border, 4px) 32px no-repeat,
+    linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff)) left
+      bottom/var(--ut-border, 4px) 32px no-repeat,
+    linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff)) right
+      top/var(--ut-border, 4px) 32px no-repeat,
+    linear-gradient(90deg, var(--ut-color, #fff), var(--ut-color, #fff)) right
+      bottom/var(--ut-border, 4px) 32px no-repeat;
+}
+
+/* 進出場動畫改由 motion/react variants 控制 */
+
+.ut-rect-label {
+  position: absolute;
+  left: 6px;
+  top: 6px;
+}

@@ -20,6 +20,20 @@ declare global {
       appendCourseMemory: (mem: string) => Promise<CurrentCourse | null>
       setCourseStatus: (status: '進行中' | '已完成' | '尚未開始') => Promise<CurrentCourse | null>
       onCourseUpdated: (callback: (snapshot: CurrentCourse | null) => void) => () => void
+      // overlay ui
+      getOverlayUI: () => Promise<{
+        chatText: string | null
+        tooltips: unknown[] | null
+        debugText: string
+      }>
+      onOverlayUpdated: (
+        callback: (ui: {
+          chatText: string | null
+          tooltips: unknown[] | null
+          debugText: string
+        }) => void
+      ) => () => void
+      aiNextStep: () => void
     }
   }
 }

@@ -4,6 +4,8 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import icon from '../../resources/icon.png?asset'
 import { userStore } from './state/userStore'
 import { courseStore } from './state/courseStore'
+import { overlayStore } from './state/overlayStore'
+import { AiOrchestrator } from './services/aiOrchestrator'
 
 function createWindow(): void {
   // Create the browser window.
@@ -131,6 +133,7 @@ app.whenReady().then(() => {
   ipcMain.handle('course:getCurrent', () => {
     return courseStore.getSnapshot()
   })
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   ipcMain.handle('course:setCurrent', (_evt, course: any) => {
     return courseStore.setCurrentCourse(course)
   })
@@ -142,6 +145,11 @@ app.whenReady().then(() => {
   })
   ipcMain.handle('course:setStatus', (_evt, status: '進行中' | '已完成' | '尚未開始') => {
     return courseStore.setStatus(status)
+  })
+
+  // overlay ui ipc
+  ipcMain.handle('overlay:getUI', () => {
+    return overlayStore.getSnapshot()
   })
 
   ipcMain.on('overlay:set-ignore-mouse-events', (_evt, ignore: boolean) => {
@@ -159,6 +167,13 @@ app.whenReady().then(() => {
     overlayWindow.setIgnoreMouseEvents(isCurrentlyFocusable, { forward: true })
   })
 
+  // 綁定 IPC 觸發 AI 思考流程（由 overlay 的按鈕呼叫）
+  const orchestrator = new AiOrchestrator()
+  ipcMain.on('ai:run', () => {
+    console.log('ai:run')
+    orchestrator.runWithStreaming(overlayWindow as BrowserWindow)
+  })
+
   app.on('activate', function () {
     // On macOS it's common to re-create a window in the app when the
     // dock icon is clicked and there are no other windows open.
@@ -174,6 +189,8 @@ app.on('window-all-closed', () => {
     app.quit()
   }
 })
+
+// 改為 IPC 觸發，無需處理全域快捷鍵註銷
 
 // In this file you can include the rest of your app's specific main process
 // code. You can also put them in separate files and require them here.

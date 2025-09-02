@@ -13,4 +13,3 @@ createRoot(container).render(
     <OverlayApp />
   </React.StrictMode>
 )
-

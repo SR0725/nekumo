@@ -70,5 +70,3 @@ class CourseStore {
 }
 
 export const courseStore = new CourseStore()
-
-
